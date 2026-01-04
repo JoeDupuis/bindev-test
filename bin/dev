@@ -12,7 +12,7 @@ if system(*%w[gem list --no-installed --exact --silent foreman])
   system(*%w[gem install foreman])
 end
 
-FOREMAN_LOG = "log/development-foreman.log"
+FOREMAN_LOG = "log/foreman.log"
 
 begin
   in_r, in_w = IO.pipe
