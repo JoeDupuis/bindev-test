@@ -1,5 +1,4 @@
 #!/usr/bin/env ruby
-
 ENV["PORT"] ||= "3000"
 VERBOSE = ARGV.include?("--verbose") || ARGV.include?("-v") || ENV["VERBOSE"]
 RAILS_ARGS = ARGV - ["--verbose", "-v"]
