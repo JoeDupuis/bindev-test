@@ -22,17 +22,24 @@ begin
     pgroup: true,
   )
   foreman_pgid = Process.getpgid(foreman_pid)
-  pid = Process.spawn(*%w[bundle exec rails server], *RAILS_ARGS)
+  rails_pid = Process.spawn(*%w[bundle exec rails server], *RAILS_ARGS)
 
-  Process.wait(pid)
-  pid = nil
-ensure
-  Process.kill("INT", -foreman_pgid)
-  Process.wait(-foreman_pgid)
-  begin
-    Process.kill("KILL", pid) if pid
-  rescue Errno::ESRCH
+  exited_pid, status = Process.wait2(-1)
+
+  if exited_pid == foreman_pid
+    foreman_pid = nil
+    Process.kill("INT", rails_pid) rescue Errno::ESRCH
   end
+
+  if exited_pid == rails_pid
+    rails_pid = nil
+  end
+ensure
+  if foreman_pid
+    Process.kill("INT", -foreman_pgid)
+    Process.wait(-foreman_pgid) rescue Errno::ECHILD
+  end
+  Process.kill("KILL", rails_pid) rescue Errno::ESRCH if rails_pid
   in_w.close
   in_r.close
 end
